@@ -14,6 +14,8 @@ import {
 } from "@/types/tender";
 import { getTenders } from "@/lib/api";
 
+const ITEMS_PER_PAGE = 10;
+
 const TendersPage = () => {
   const language: Language = "ar";
   const [tenders, setTenders] = useState<Tender[]>([]);
@@ -30,13 +32,14 @@ const TendersPage = () => {
     "all",
   );
   const [sortOrder, setSortOrder] = useState<TenderSortOrder>("soonest");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
     setSelectedRegion("all");
     setSelectedStatus("all");
-    setSortOrder("soonest")
+    setSortOrder("soonest");
   };
 
   const filteredTenders = tenders.filter((tender) => {
@@ -60,6 +63,23 @@ const TendersPage = () => {
     return sortOrder === "soonest" ? dateA - dateB : dateB - dateA;
   });
 
+  const totalPages = Math.ceil(sortedTenders.length / ITEMS_PER_PAGE);
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+
+  const paginatedTenders = sortedTenders.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE,
+  );
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  };
+
   const fetchTenders = useCallback(async () => {
     try {
       setLoading(true);
@@ -77,7 +97,16 @@ const TendersPage = () => {
   useEffect(() => {
     fetchTenders();
   }, [fetchTenders]);
-
+  
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedRegion,
+    selectedStatus,
+    sortOrder,
+  ]);
   if (loading) {
     return <div>Loading tenders...</div>;
   }
@@ -161,10 +190,10 @@ const TendersPage = () => {
         <button onClick={resetFilters}>Reset Filters</button>
       </div>
 
-      {sortedTenders.length === 0 ? (
+      {paginatedTenders.length === 0 ? (
         <p>No matching tenders found.</p>
       ) : (
-        sortedTenders.map((tender) => (
+        paginatedTenders.map((tender) => (
           <article key={tender.id}>
             <h2>{tender.title[language]}</h2>
             <p>{tender.description[language]}</p>
@@ -179,6 +208,29 @@ const TendersPage = () => {
             </p>
           </article>
         ))
+      )}
+      {totalPages > 1 && (
+        <div>
+          <button onClick={handlePreviousPage} disabled={currentPage <= 1}>
+            Previous
+          </button>
+
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+            (page) => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                disabled={currentPage === page}
+              >
+                {page}
+              </button>
+            ),
+          )}
+
+          <button onClick={handleNextPage} disabled={currentPage >= totalPages}>
+            Next
+          </button>
+        </div>
       )}
     </main>
   );
