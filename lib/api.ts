@@ -1,4 +1,4 @@
-import { Tender } from "@/types/tender";
+import type { Tender } from "@/types/tender";
 export async function getTenders() : Promise<Tender[]> {
     const response = await fetch('/api/tenders');
     
