@@ -9,6 +9,12 @@ const TendersPage = () => {
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredTenders = tenders.filter((tender) => {
+     return tender.title[language].toLowerCase()
+     .includes(searchQuery.trim().toLowerCase());
+  });
 
   const fetchTenders = useCallback(async () => {
     try {
@@ -41,14 +47,17 @@ const TendersPage = () => {
     );
   }
 
-  if (tenders.length === 0) {
+  if (filteredTenders.length === 0) {
     return <div>No tenders available.</div>;
   }
 
   return (
     <main>
       <h1>Tenders</h1>
-      {tenders.map((tender) => (
+      <input type = "search" placeholder = "Search tenders..."
+         value = {searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+        
+      {filteredTenders.map((tender) => (
         <div key={tender.id}>
           <h2>{tender.title[language]}</h2>
           <p>{tender.description[language]}</p>
