@@ -75,5 +75,8 @@
     "closing_soon": "Closing Soon",
     "closed": "Closed",
     "awarded": "Awarded"
+  },
+  "chart": {
+    "title": "Tenders by Category"
   }
 }

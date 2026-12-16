@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   TENDER_CATEGORIES,
   TENDER_REGIONS,
   TENDER_STATUSES,
   type TenderSortOrder,
-  type Language,
   type Tender,
   type TenderCategory,
   type TenderRegion,
@@ -26,6 +25,7 @@ import {
 import { useSavedTenders } from "@/hooks/useSavedTenders";
 import { getTranslations } from "@/lib/translations";
 import { useLanguage } from "@/src/components/LanguageProvider";
+import TendersChart from "./components/TendersChart";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -70,6 +70,14 @@ const TendersPage = () => {
 
     return matchesSearch && matchesCategory && matchesRegion && matchesStatus;
   });
+
+  const categoryCounts = useMemo(() => {
+    return TENDER_CATEGORIES.map((category) => ({
+      category,
+      count: filteredTenders.filter((tender) => tender.category === category)
+        .length,
+    }));
+  }, [filteredTenders]);
 
   const sortedTenders = [...filteredTenders].sort((a, b) => {
     const dateA = new Date(a.deadline).getTime();
@@ -176,6 +184,8 @@ const TendersPage = () => {
         regions={TENDER_REGIONS}
         statuses={TENDER_STATUSES}
       />
+
+      <TendersChart data={categoryCounts} language={language} />
 
       {paginatedTenders.length === 0 ? (
         <EmptyMatches />
