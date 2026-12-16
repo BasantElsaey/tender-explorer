@@ -1,0 +1,79 @@
+{
+  "page": {
+    "loading": "جاري تحميل المناقصات...",
+    "loadError": "فشل تحميل المناقصات. حاول مرة أخرى.",
+    "noTenders": "لا توجد مناقصات متاحة حاليًا."
+  },
+  "header": {
+    "section": "المشتريات",
+    "title": "المناقصات",
+    "tenderCount": "مناقصة"
+  },
+  "filters": {
+    "search": "بحث",
+    "searchPlaceholder": "ابحث عن المناقصات...",
+    "category": "التصنيف",
+    "region": "المنطقة",
+    "status": "الحالة",
+    "sort": "ترتيب حسب",
+    "allCategories": "كل التصنيفات",
+    "allRegions": "كل المناطق",
+    "allStatuses": "كل الحالات",
+    "reset": "إعادة تعيين الفلاتر",
+    "soonest": "أقرب موعد انتهاء",
+    "latest": "أبعد موعد انتهاء",
+    "agency": "الجهة",
+    "publishedAt": "تاريخ النشر",
+    "deadline": "آخر موعد للتقديم",
+    "estimatedValue": "القيمة التقديرية"
+  },
+  "card": {
+    "agency": "الجهة",
+    "category": "التصنيف",
+    "region": "المنطقة",
+    "publishedAt": "تاريخ النشر",
+    "deadline": "آخر موعد للتقديم",
+    "estimatedValue": "القيمة التقديرية",
+    "save": "حفظ",
+    "unsave": "إلغاء الحفظ"
+  },
+  "empty": {
+    "noMatches": "لم يتم العثور على مناقصات مطابقة."
+  },
+  "pagination": {
+    "page": "الصفحة",
+    "of": "من",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "common": {
+    "retry": "حاول مرة أخرى",
+    "save": "حفظ",
+    "unsave": "إلغاء الحفظ",
+    "noMatchingTenders": "لم يتم العثور على مناقصات مطابقة.",
+    "previous": "السابق",
+    "next": "التالي"
+  },
+  "categories": {
+    "it": "تقنية المعلومات",
+    "construction": "الإنشاءات",
+    "healthcare": "الرعاية الصحية",
+    "consulting": "الاستشارات",
+    "maintenance": "الصيانة",
+    "supplies": "التوريدات"
+  },
+  "regions": {
+    "riyadh": "الرياض",
+    "makkah": "مكة المكرمة",
+    "eastern": "المنطقة الشرقية",
+    "madinah": "المدينة المنورة",
+    "qassim": "القصيم",
+    "asir": "عسير"
+  },
+  "statuses": {
+    "open": "مفتوحة",
+    "closing_soon": "ينتهي التقديم قريبًا",
+    "closed": "مغلقة",
+    "awarded": "تمت الترسية"
+  }
+}

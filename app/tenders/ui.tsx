@@ -1,5 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import type { Language, Tender, TenderStatus } from "@/types/tender";
+import LanguageSwitcher from "@/src/components/LanguageSwitcher";
+import { getTranslations } from "@/lib/translations";
+import { useLanguage } from "@/src/components/LanguageProvider";
 
 const controlClassName =
   "h-11 w-full rounded-xl border border-stone-200 bg-white px-3 text-sm text-stone-900 shadow-sm outline-none transition focus:border-teal-800 focus:ring-4 focus:ring-teal-800/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-teal-300 dark:focus:ring-teal-300/15";
@@ -14,42 +19,50 @@ const STATUS_STYLES: Record<TenderStatus, string> = {
     "bg-teal-50 text-teal-900 ring-teal-700/15 dark:bg-teal-950 dark:text-teal-200 dark:ring-teal-300/20",
 };
 
-function formatToken(value: string) {
-  if (value.toLowerCase() === "it") return "IT";
+// function formatToken(value: string) {
+//   if (value.toLowerCase() === "it") return "IT";
 
-  return value
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+//   return value
+//     .split("_")
+//     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+//     .join(" ");
+// }
 
-function formatDate(isoDate: string) {
+function formatDate(isoDate: string, language: Language) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+
   if (!match) return isoDate;
 
-  const month = Number(match[2]);
-  const monthName = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ][month - 1];
+  const [, year, month, day] = match;
 
-  if (!monthName) return isoDate;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
 
-  return `${Number(match[3])} ${monthName} ${match[1]}`;
+  // Prevent invalid dates such as 2026-02-31
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() !== Number(month) - 1 ||
+    date.getDate() !== Number(day)
+  ) {
+    return isoDate;
+  }
+
+  const locale = language === "ar" ? "ar-EG" : "en-US";
+
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }
 
-function formatValue(amount: number, currency: string) {
-  return `${amount.toLocaleString("en-US")} ${currency}`;
+function formatValue(amount: number, currency: string, language: Language) {
+  const locale = language === "ar" ? "ar-EG" : "en-US";
+
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }
 
 function ChevronIcon() {
@@ -57,7 +70,7 @@ function ChevronIcon() {
     <svg
       viewBox="0 0 20 20"
       aria-hidden="true"
-      className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+      className="pointer-events-none absolute inset-e-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
     >
       <path
         d="M5.5 7.5 10 12l4.5-4.5"
@@ -82,19 +95,28 @@ export function TendersShell({ children }: { children: ReactNode }) {
 }
 
 export function TendersHeader({ count }: { count: number }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+
   return (
     <header className="flex flex-col gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
       <div>
         <p className="text-xs font-semibold tracking-[0.16em] text-teal-800 uppercase dark:text-teal-300">
-          Procurement
+          {t.header.section}
         </p>
+
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tenders
+          {t.header.title}
         </h1>
       </div>
-      <p className="text-sm text-stone-500 dark:text-zinc-400">
-        {count} {count === 1 ? "tender" : "tenders"}
-      </p>
+
+      <div className="flex items-center justify-between gap-4">
+        <LanguageSwitcher />
+
+        <p className="text-sm text-stone-500 dark:text-zinc-400">
+          {count} {t.header.tenderCount}
+        </p>
+      </div>
     </header>
   );
 }
@@ -119,13 +141,16 @@ export function StateMessage({
 }
 
 export function RetryButton({ onClick }: { onClick: () => void }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+
   return (
     <button
       type="button"
       onClick={onClick}
       className="inline-flex h-10 items-center justify-center rounded-xl bg-teal-800 px-4 text-sm font-medium text-white transition hover:bg-teal-900 dark:bg-teal-700 dark:hover:bg-teal-600"
     >
-      Try Again
+      {t.common.retry}
     </button>
   );
 }
@@ -193,16 +218,18 @@ export function TendersFilters({
   regions,
   statuses,
 }: FiltersProps) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
   return (
     <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="block min-w-0 flex-1">
           <span className="mb-1.5 block text-xs font-medium text-stone-500 dark:text-zinc-400">
-            Search
+            {t.filters.search}
           </span>
           <input
             type="search"
-            placeholder="Search tenders..."
+            placeholder={t.filters.searchPlaceholder}
             value={searchQuery}
             onChange={(event) => onSearchQueryChange(event.target.value)}
             className={controlClassName}
@@ -213,57 +240,57 @@ export function TendersFilters({
           onClick={onReset}
           className="h-11 shrink-0 rounded-xl border border-stone-200 bg-stone-50 px-4 text-sm font-medium text-stone-700 transition hover:bg-stone-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
         >
-          Reset Filters
+          {t.filters.reset}
         </button>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FilterSelect
-          label="Category"
+          label={t.filters.category}
           value={selectedCategory}
           onChange={onCategoryChange}
         >
-          <option value="all">All Categories</option>
+          <option value="all">{t.filters.allCategories}</option>
           {categories.map((category) => (
             <option key={category} value={category}>
-              {formatToken(category)}
+              {t.categories[category as keyof typeof t.categories]}
             </option>
           ))}
         </FilterSelect>
 
         <FilterSelect
-          label="Region"
+          label={t.filters.region}
           value={selectedRegion}
           onChange={onRegionChange}
         >
-          <option value="all">All Regions</option>
+          <option value="all">{t.filters.allRegions}</option>
           {regions.map((region) => (
             <option key={region} value={region}>
-              {formatToken(region)}
+              {t.regions[region as keyof typeof t.regions]}
             </option>
           ))}
         </FilterSelect>
 
         <FilterSelect
-          label="Status"
+          label={t.filters.status}
           value={selectedStatus}
           onChange={onStatusChange}
         >
-          <option value="all">All Statuses</option>
+          <option value="all">{t.filters.allStatuses}</option>
           {statuses.map((status) => (
             <option key={status} value={status}>
-              {formatToken(status)}
+              {t.statuses[status as keyof typeof t.statuses]}
             </option>
           ))}
         </FilterSelect>
 
         <FilterSelect
-          label="Sort"
+          label={t.filters.sort}
           value={sortOrder}
           onChange={onSortOrderChange}
         >
-          <option value="soonest">Soonest Deadline</option>
-          <option value="latest">Latest Deadline</option>
+          <option value="soonest">{t.filters.soonest}</option>
+          <option value="latest">{t.filters.latest}</option>
         </FilterSelect>
       </div>
     </section>
@@ -285,7 +312,7 @@ function MetaItem({
         {label}
       </dt>
       <dd
-        className={`mt-1 text-sm leading-5 break-words ${
+        className={`mt-1 text-sm leading-5 wrap-break-word ${
           emphasize
             ? "font-semibold text-stone-950 dark:text-white"
             : "text-stone-800 dark:text-zinc-100"
@@ -312,6 +339,7 @@ export function TenderCard({
   onToggleSaved,
   isSavedInitialized,
 }: TenderCardProps) {
+  const t = getTranslations(language);
   return (
     <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-start justify-between gap-4">
@@ -325,43 +353,57 @@ export function TenderCard({
             onClick={onToggleSaved}
             disabled={!isSavedInitialized}
             aria-pressed={isSaved}
-            aria-label={isSaved ? "Unsave tender" : "Save tender"}
+            aria-label={isSaved ? t.common.unsave : t.common.save}
             className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            {isSaved ? "Unsave" : "Save"}
+            {isSaved ? t.common.unsave : t.common.save}
           </button>
 
           <span
             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[tender.status]}`}
           >
-            {formatToken(tender.status)}
+            {t.statuses[tender.status as keyof typeof t.statuses]}
           </span>
         </div>
       </div>
 
       <h2
         dir="auto"
-        className="mt-3 text-lg font-semibold leading-7 tracking-tight break-words"
+        className="mt-3 text-lg font-semibold leading-7 tracking-tight wrap-break-word"
       >
         {tender.title[language]}
       </h2>
 
       <p
         dir="auto"
-        className="mt-2 text-sm leading-6 break-words text-stone-600 dark:text-zinc-400"
+        className="mt-2 text-sm leading-6 wrap-break-word text-stone-600 dark:text-zinc-400"
       >
         {tender.description[language]}
       </p>
 
       <dl className="mt-5 grid gap-4 border-t border-stone-100 pt-4 sm:grid-cols-2 lg:grid-cols-3 dark:border-zinc-800">
-        <MetaItem label="Agency" value={tender.agency[language]} />
-        <MetaItem label="Category" value={formatToken(tender.category)} />
-        <MetaItem label="Region" value={formatToken(tender.region)} />
-        <MetaItem label="Published At" value={formatDate(tender.publishedAt)} />
-        <MetaItem label="Deadline" value={formatDate(tender.deadline)} />
+        <MetaItem label={t.card.agency} value={tender.agency[language]} />
+
         <MetaItem
-          label="Estimated Value"
-          value={formatValue(tender.estimatedValue, tender.currency)}
+          label={t.card.category}
+          value={t.categories[tender.category]}
+        />
+
+        <MetaItem label={t.card.region} value={t.regions[tender.region]} />
+
+        <MetaItem
+          label={t.card.publishedAt}
+          value={formatDate(tender.publishedAt, language)}
+        />
+
+        <MetaItem
+          label={t.card.deadline}
+          value={formatDate(tender.deadline, language)}
+        />
+
+        <MetaItem
+          label={t.card.estimatedValue}
+          value={formatValue(tender.estimatedValue, tender.currency, language)}
           emphasize
         />
       </dl>
@@ -370,9 +412,12 @@ export function TenderCard({
 }
 
 export function EmptyMatches() {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+
   return (
     <p className="rounded-2xl border border-dashed border-stone-300 bg-white/70 px-6 py-12 text-center text-sm text-stone-500 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-400">
-      No matching tenders found.
+      {t.common.noMatchingTenders}
     </p>
   );
 }
@@ -391,10 +436,15 @@ export function Pagination({
   onSelect: (page: number) => void;
 }) {
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+  const numberFormatter = new Intl.NumberFormat(
+    language === "ar" ? "ar-EG" : "en-US",
+  );
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t.pagination.page}
       className="flex flex-wrap items-center justify-center gap-2"
     >
       <button
@@ -403,7 +453,7 @@ export function Pagination({
         disabled={currentPage <= 1}
         className="h-9 rounded-lg border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
       >
-        Previous
+        {t.pagination.previous}
       </button>
 
       {pages.map((page) => {
@@ -422,7 +472,7 @@ export function Pagination({
                 : "h-9 min-w-9 rounded-lg border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 transition hover:bg-stone-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
             }
           >
-            {page}
+            {numberFormatter.format(page)}
           </button>
         );
       })}
@@ -433,7 +483,7 @@ export function Pagination({
         disabled={currentPage >= totalPages}
         className="h-9 rounded-lg border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
       >
-        Next
+        {t.pagination.next}
       </button>
     </nav>
   );

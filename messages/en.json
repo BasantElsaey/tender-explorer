@@ -1,0 +1,79 @@
+{
+  "page": {
+    "loading": "Loading tenders...",
+    "loadError": "Failed to load tenders. Please try again.",
+    "noTenders": "No tenders available."
+  },
+  "header": {
+    "section": "Procurement",
+    "title": "Tenders",
+    "tenderCount": "tenders"
+  },
+  "filters": {
+    "search": "Search",
+    "searchPlaceholder": "Search tenders...",
+    "category": "Category",
+    "region": "Region",
+    "status": "Status",
+    "sort": "Sort by",
+    "allCategories": "All Categories",
+    "allRegions": "All Regions",
+    "allStatuses": "All Statuses",
+    "reset": "Reset Filters",
+    "soonest": "Soonest Deadline",
+    "latest": "Latest Deadline",
+    "agency": "Agency",
+    "publishedAt": "Published At",
+    "deadline": "Deadline",
+    "estimatedValue": "Estimated Value"
+  },
+  "card": {
+    "agency": "Agency",
+    "category": "Category",
+    "region": "Region",
+    "publishedAt": "Published At",
+    "deadline": "Deadline",
+    "estimatedValue": "Estimated Value",
+    "save": "Save",
+    "unsave": "Unsave"
+  },
+  "empty": {
+    "noMatches": "No matching tenders found."
+  },
+  "pagination": {
+    "page": "Page",
+    "of": "of",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "common": {
+    "retry": "Try Again",
+    "save": "Save",
+    "unsave": "Unsave",
+    "noMatchingTenders": "No matching tenders found.",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "categories": {
+    "it": "Information Technology",
+    "construction": "Construction",
+    "healthcare": "Healthcare",
+    "consulting": "Consulting",
+    "maintenance": "Maintenance",
+    "supplies": "Supplies"
+  },
+  "regions": {
+    "riyadh": "Riyadh",
+    "makkah": "Makkah",
+    "eastern": "Eastern Province",
+    "madinah": "Madinah",
+    "qassim": "Qassim",
+    "asir": "Asir"
+  },
+  "statuses": {
+    "open": "Open",
+    "closing_soon": "Closing Soon",
+    "closed": "Closed",
+    "awarded": "Awarded"
+  }
+}

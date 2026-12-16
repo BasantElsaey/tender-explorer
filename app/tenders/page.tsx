@@ -24,11 +24,14 @@ import {
   TendersShell,
 } from "@/app/tenders/ui";
 import { useSavedTenders } from "@/hooks/useSavedTenders";
+import { getTranslations } from "@/lib/translations";
+import { useLanguage } from "@/src/components/LanguageProvider";
 
 const ITEMS_PER_PAGE = 10;
 
 const TendersPage = () => {
-  const language: Language = "ar";
+  const { language } = useLanguage();
+  const t = getTranslations(language);
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -123,7 +126,7 @@ const TendersPage = () => {
   if (loading) {
     return (
       <TendersShell>
-        <StateMessage message="Loading tenders..." />
+        <StateMessage message={t.page.loading} />
       </TendersShell>
     );
   }
@@ -132,7 +135,7 @@ const TendersPage = () => {
     return (
       <TendersShell>
         <StateMessage
-          message="Failed to load tenders. Please try again later."
+          message={t.page.loadError}
           action={<RetryButton onClick={fetchTenders} />}
         />
       </TendersShell>
@@ -142,7 +145,7 @@ const TendersPage = () => {
   if (tenders.length === 0) {
     return (
       <TendersShell>
-        <StateMessage message="No tenders available." />
+        <StateMessage message={t.page.noTenders} />
       </TendersShell>
     );
   }
@@ -179,13 +182,13 @@ const TendersPage = () => {
       ) : (
         <div className="grid gap-4">
           {paginatedTenders.map((tender) => (
-            <TenderCard 
-            key={tender.id} 
-            tender={tender} 
-            language={language} 
-            isSaved={isSaved(tender.id)}
-            onToggleSaved={() => toggleSaved(tender.id)}
-            isSavedInitialized={isInitialized}
+            <TenderCard
+              key={tender.id}
+              tender={tender}
+              language={language}
+              isSaved={isSaved(tender.id)}
+              onToggleSaved={() => toggleSaved(tender.id)}
+              isSavedInitialized={isInitialized}
             />
           ))}
         </div>
