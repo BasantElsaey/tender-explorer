@@ -5,6 +5,7 @@ import {
   TENDER_CATEGORIES,
   TENDER_REGIONS,
   TENDER_STATUSES,
+  type TenderSortOrder,
   type Language,
   type Tender,
   type TenderCategory,
@@ -28,12 +29,14 @@ const TendersPage = () => {
   const [selectedStatus, setSelectedStatus] = useState<TenderStatus | "all">(
     "all",
   );
+  const [sortOrder, setSortOrder] = useState<TenderSortOrder>("soonest");
 
   const resetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("all");
     setSelectedRegion("all");
     setSelectedStatus("all");
+    setSortOrder("soonest")
   };
 
   const filteredTenders = tenders.filter((tender) => {
@@ -48,6 +51,13 @@ const TendersPage = () => {
       selectedStatus === "all" || tender.status === selectedStatus;
 
     return matchesSearch && matchesCategory && matchesRegion && matchesStatus;
+  });
+
+  const sortedTenders = [...filteredTenders].sort((a, b) => {
+    const dateA = new Date(a.deadline).getTime();
+    const dateB = new Date(b.deadline).getTime();
+
+    return sortOrder === "soonest" ? dateA - dateB : dateB - dateA;
   });
 
   const fetchTenders = useCallback(async () => {
@@ -140,13 +150,21 @@ const TendersPage = () => {
           ))}
         </select>
 
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value as TenderSortOrder)}
+        >
+          <option value="soonest">Soonest Deadline</option>
+          <option value="latest">Latest Deadline</option>
+        </select>
+
         <button onClick={resetFilters}>Reset Filters</button>
       </div>
-      
-      {filteredTenders.length === 0 ? (
+
+      {sortedTenders.length === 0 ? (
         <p>No matching tenders found.</p>
       ) : (
-        filteredTenders.map((tender) => (
+        sortedTenders.map((tender) => (
           <article key={tender.id}>
             <h2>{tender.title[language]}</h2>
             <p>{tender.description[language]}</p>

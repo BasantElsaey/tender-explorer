@@ -37,6 +37,8 @@ export const TENDER_REGIONS = [
 
 export type TenderRegion = (typeof TENDER_REGIONS)[number];
 
+export type TenderSortOrder = "soonest" | "latest";
+
 export interface Tender {
   id: string;
   title: LocalizedString;
