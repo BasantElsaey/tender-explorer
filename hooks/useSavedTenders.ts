@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
@@ -24,7 +25,7 @@ const subscribe = (callback: () => void) => {
   };
 };
 
-const getInitializedSnapshot = () => typeof window !== "undefined";
+const getInitializedSnapshot = () => true;
 
 const getServerInitializedSnapshot = () => false;
 
@@ -36,7 +37,7 @@ export const useSavedTenders = () => {
   );
 
   const isInitialized = useSyncExternalStore(
-    () => () => {},
+    subscribe,
     getInitializedSnapshot,
     getServerInitializedSnapshot,
   );
@@ -52,7 +53,6 @@ export const useSavedTenders = () => {
         return parsedIds as Tender["id"][];
       }
     } catch {
-      // Invalid stored data: use an empty list.
     }
 
     return [];

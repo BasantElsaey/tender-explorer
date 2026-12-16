@@ -32,21 +32,28 @@ const ITEMS_PER_PAGE = 10;
 const TendersPage = () => {
   const { language } = useLanguage();
   const t = getTranslations(language);
+
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
+
   const [selectedCategory, setSelectedCategory] = useState<
     TenderCategory | "all"
   >("all");
+
   const [selectedRegion, setSelectedRegion] = useState<TenderRegion | "all">(
     "all",
   );
+
   const [selectedStatus, setSelectedStatus] = useState<TenderStatus | "all">(
     "all",
   );
+
   const [sortOrder, setSortOrder] = useState<TenderSortOrder>("soonest");
   const [currentPage, setCurrentPage] = useState(1);
+
   const { isSaved, toggleSaved, isInitialized } = useSavedTenders();
 
   const resetFilters = () => {
@@ -55,21 +62,34 @@ const TendersPage = () => {
     setSelectedRegion("all");
     setSelectedStatus("all");
     setSortOrder("soonest");
+    setCurrentPage(1);
   };
 
-  const filteredTenders = tenders.filter((tender) => {
-    const matchesSearch = tender.title[language]
-      .toLowerCase()
-      .includes(searchQuery.trim().toLowerCase());
-    const matchesCategory =
-      selectedCategory === "all" || tender.category === selectedCategory;
-    const matchesRegion =
-      selectedRegion === "all" || tender.region === selectedRegion;
-    const matchesStatus =
-      selectedStatus === "all" || tender.status === selectedStatus;
+  const filteredTenders = useMemo(() => {
+    return tenders.filter((tender) => {
+      const matchesSearch = tender.title[language]
+        .toLowerCase()
+        .includes(searchQuery.trim().toLowerCase());
 
-    return matchesSearch && matchesCategory && matchesRegion && matchesStatus;
-  });
+      const matchesCategory =
+        selectedCategory === "all" || tender.category === selectedCategory;
+
+      const matchesRegion =
+        selectedRegion === "all" || tender.region === selectedRegion;
+
+      const matchesStatus =
+        selectedStatus === "all" || tender.status === selectedStatus;
+
+      return matchesSearch && matchesCategory && matchesRegion && matchesStatus;
+    });
+  }, [
+    tenders,
+    language,
+    searchQuery,
+    selectedCategory,
+    selectedRegion,
+    selectedStatus,
+  ]);
 
   const categoryCounts = useMemo(() => {
     return TENDER_CATEGORIES.map((category) => ({
@@ -79,16 +99,20 @@ const TendersPage = () => {
     }));
   }, [filteredTenders]);
 
-  const sortedTenders = [...filteredTenders].sort((a, b) => {
-    const dateA = new Date(a.deadline).getTime();
-    const dateB = new Date(b.deadline).getTime();
+  const sortedTenders = useMemo(() => {
+    return [...filteredTenders].sort((a, b) => {
+      const dateA = new Date(a.deadline).getTime();
+      const dateB = new Date(b.deadline).getTime();
 
-    return sortOrder === "soonest" ? dateA - dateB : dateB - dateA;
-  });
+      return sortOrder === "soonest" ? dateA - dateB : dateB - dateA;
+    });
+  }, [filteredTenders, sortOrder]);
 
   const totalPages = Math.ceil(sortedTenders.length / ITEMS_PER_PAGE);
 
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
+
+  const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
 
   const paginatedTenders = sortedTenders.slice(
     startIndex,
@@ -104,10 +128,10 @@ const TendersPage = () => {
   };
 
   const fetchTenders = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(false);
+    setLoading(true);
+    setError(false);
 
+    try {
       const data = await getTenders();
       setTenders(data);
     } catch {
@@ -118,18 +142,35 @@ const TendersPage = () => {
   }, []);
 
   useEffect(() => {
-    fetchTenders();
-  }, [fetchTenders]);
+    let isActive = true;
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    searchQuery,
-    selectedCategory,
-    selectedRegion,
-    selectedStatus,
-    sortOrder,
-  ]);
+    const loadTenders = async () => {
+      setLoading(true);
+      setError(false);
+
+      try {
+        const data = await getTenders();
+
+        if (isActive) {
+          setTenders(data);
+        }
+      } catch {
+        if (isActive) {
+          setError(true);
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadTenders();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -164,21 +205,30 @@ const TendersPage = () => {
 
       <TendersFilters
         searchQuery={searchQuery}
-        onSearchQueryChange={setSearchQuery}
+        onSearchQueryChange={(value) => {
+          setSearchQuery(value);
+          setCurrentPage(1);
+        }}
         selectedCategory={selectedCategory}
-        onCategoryChange={(value) =>
-          setSelectedCategory(value as TenderCategory | "all")
-        }
+        onCategoryChange={(value) => {
+          setSelectedCategory(value as TenderCategory | "all");
+          setCurrentPage(1);
+        }}
         selectedRegion={selectedRegion}
-        onRegionChange={(value) =>
-          setSelectedRegion(value as TenderRegion | "all")
-        }
+        onRegionChange={(value) => {
+          setSelectedRegion(value as TenderRegion | "all");
+          setCurrentPage(1);
+        }}
         selectedStatus={selectedStatus}
-        onStatusChange={(value) =>
-          setSelectedStatus(value as TenderStatus | "all")
-        }
+        onStatusChange={(value) => {
+          setSelectedStatus(value as TenderStatus | "all");
+          setCurrentPage(1);
+        }}
         sortOrder={sortOrder}
-        onSortOrderChange={(value) => setSortOrder(value as TenderSortOrder)}
+        onSortOrderChange={(value) => {
+          setSortOrder(value as TenderSortOrder);
+          setCurrentPage(1);
+        }}
         onReset={resetFilters}
         categories={TENDER_CATEGORIES}
         regions={TENDER_REGIONS}
@@ -206,7 +256,7 @@ const TendersPage = () => {
 
       {totalPages > 1 && (
         <Pagination
-          currentPage={currentPage}
+          currentPage={safeCurrentPage}
           totalPages={totalPages}
           onPrevious={handlePreviousPage}
           onNext={handleNextPage}
