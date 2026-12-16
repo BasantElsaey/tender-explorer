@@ -257,7 +257,11 @@ export function TendersFilters({
           ))}
         </FilterSelect>
 
-        <FilterSelect label="Sort" value={sortOrder} onChange={onSortOrderChange}>
+        <FilterSelect
+          label="Sort"
+          value={sortOrder}
+          onChange={onSortOrderChange}
+        >
           <option value="soonest">Soonest Deadline</option>
           <option value="latest">Latest Deadline</option>
         </FilterSelect>
@@ -293,24 +297,46 @@ function MetaItem({
   );
 }
 
+type TenderCardProps = {
+  tender: Tender;
+  language: Language;
+  isSaved: boolean;
+  onToggleSaved: () => void;
+  isSavedInitialized: boolean;
+};
+
 export function TenderCard({
   tender,
   language,
-}: {
-  tender: Tender;
-  language: Language;
-}) {
+  isSaved,
+  onToggleSaved,
+  isSavedInitialized,
+}: TenderCardProps) {
   return (
     <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-start justify-between gap-4">
         <p className="font-mono text-xs text-stone-400 dark:text-zinc-500">
           {tender.id}
         </p>
-        <span
-          className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[tender.status]}`}
-        >
-          {formatToken(tender.status)}
-        </span>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleSaved}
+            disabled={!isSavedInitialized}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? "Unsave tender" : "Save tender"}
+            className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            {isSaved ? "Unsave" : "Save"}
+          </button>
+
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[tender.status]}`}
+          >
+            {formatToken(tender.status)}
+          </span>
+        </div>
       </div>
 
       <h2
@@ -319,6 +345,7 @@ export function TenderCard({
       >
         {tender.title[language]}
       </h2>
+
       <p
         dir="auto"
         className="mt-2 text-sm leading-6 break-words text-stone-600 dark:text-zinc-400"

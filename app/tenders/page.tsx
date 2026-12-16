@@ -23,6 +23,7 @@ import {
   TendersHeader,
   TendersShell,
 } from "@/app/tenders/ui";
+import { useSavedTenders } from "@/hooks/useSavedTenders";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -43,6 +44,7 @@ const TendersPage = () => {
   );
   const [sortOrder, setSortOrder] = useState<TenderSortOrder>("soonest");
   const [currentPage, setCurrentPage] = useState(1);
+  const { isSaved, toggleSaved, isInitialized } = useSavedTenders();
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -177,7 +179,14 @@ const TendersPage = () => {
       ) : (
         <div className="grid gap-4">
           {paginatedTenders.map((tender) => (
-            <TenderCard key={tender.id} tender={tender} language={language} />
+            <TenderCard 
+            key={tender.id} 
+            tender={tender} 
+            language={language} 
+            isSaved={isSaved(tender.id)}
+            onToggleSaved={() => toggleSaved(tender.id)}
+            isSavedInitialized={isInitialized}
+            />
           ))}
         </div>
       )}
