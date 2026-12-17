@@ -10,7 +10,8 @@
   },
   "header": {
     "section": "Procurement",
-    "title": "Tenders"
+    "title": "Tenders",
+    "lead": "Find matching tenders, sort them by deadline, and save the ones you want to bid on."
   },
   "results": {
     "zero": "No tenders",
@@ -31,13 +32,15 @@
     "category": "Category",
     "region": "Region",
     "status": "Status",
-    "sort": "Sort by",
+    "sort": "Sort by deadline",
     "allCategories": "All Categories",
     "allRegions": "All Regions",
     "allStatuses": "All Statuses",
-    "reset": "Reset Filters",
-    "soonest": "Soonest Deadline",
-    "latest": "Latest Deadline"
+    "reset": "Reset",
+    "soonest": "Soonest first",
+    "latest": "Latest first",
+    "sortHintSoonest": "The closest deadline appears at the top.",
+    "sortHintLatest": "The furthest deadline appears at the top."
   },
   "card": {
     "agency": "Agency",

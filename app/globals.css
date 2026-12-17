@@ -40,11 +40,21 @@
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(900px 280px at 50% -120px, #d7efe9, transparent 70%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), var(--font-arabic), sans-serif;
 }
 
 html[dir="rtl"] body {
   font-family: var(--font-arabic), var(--font-geist-sans), sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background:
+      radial-gradient(800px 260px at 50% -140px, #134e4a, transparent 70%),
+      var(--background);
+  }
 }

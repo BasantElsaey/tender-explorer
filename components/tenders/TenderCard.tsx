@@ -32,7 +32,7 @@ function MetaItem({
       <dd
         className={`mt-1 text-sm leading-5 wrap-break-word ${
           emphasize
-            ? "font-semibold text-stone-950 dark:text-white"
+            ? "font-semibold text-teal-900 dark:text-teal-100"
             : "text-stone-800 dark:text-zinc-100"
         }`}
       >
@@ -58,8 +58,8 @@ export function TenderCard({
   const saveLabel = isSaved ? t.card.unsave : t.card.save;
 
   return (
-    <article className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex items-start justify-between gap-3">
+    <article className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-teal-800/25 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-teal-300/30">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <p
           dir="ltr"
           className="font-mono text-xs text-stone-400 dark:text-zinc-500"
@@ -73,7 +73,11 @@ export function TenderCard({
             disabled={!isSavedInitialized}
             aria-pressed={isSaved}
             aria-label={saveLabel}
-            className="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+              isSaved
+                ? "border-teal-800 bg-teal-800 text-white dark:border-teal-600 dark:bg-teal-700"
+                : "border-stone-200 text-stone-700 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            }`}
           >
             {saveLabel}
           </button>
@@ -103,6 +107,7 @@ export function TenderCard({
         <MetaItem
           label={t.card.deadline}
           value={formatDate(tender.deadline, language)}
+          emphasize
         />
         <MetaItem
           label={t.card.estimatedValue}
@@ -111,7 +116,6 @@ export function TenderCard({
             tender.currency,
             language,
           )}
-          emphasize
         />
       </dl>
     </article>

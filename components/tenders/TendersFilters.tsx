@@ -6,7 +6,6 @@ import { getTranslations } from "@/lib/translations";
 import {
   parseCategory,
   parseRegion,
-  parseSort,
   parseStatus,
   type TenderQuery,
 } from "@/lib/tenders";
@@ -151,14 +150,44 @@ export function TendersFilters({
           ))}
         </FilterSelect>
 
-        <FilterSelect
-          label={t.filters.sort}
-          value={query.sort}
-          onChange={(value) => onChange({ sort: parseSort(value) })}
-        >
-          <option value="soonest">{t.filters.soonest}</option>
-          <option value="latest">{t.filters.latest}</option>
-        </FilterSelect>
+        <div className="min-w-0">
+          <span
+            id="deadline-sort-label"
+            className="mb-1.5 block text-xs font-medium text-stone-500 dark:text-zinc-400"
+          >
+            {t.filters.sort}
+          </span>
+          <div
+            role="group"
+            aria-labelledby="deadline-sort-label"
+            className="grid h-11 grid-cols-2 gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1 dark:border-zinc-700 dark:bg-zinc-800"
+          >
+            {(["soonest", "latest"] as const).map((order) => {
+              const isActive = query.sort === order;
+
+              return (
+                <button
+                  key={order}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onChange({ sort: order })}
+                  className={`rounded-lg text-xs font-medium transition sm:text-sm ${
+                    isActive
+                      ? "bg-white text-teal-900 shadow-sm dark:bg-zinc-900 dark:text-teal-100"
+                      : "text-stone-600 hover:text-stone-900 dark:text-zinc-300 dark:hover:text-white"
+                  }`}
+                >
+                  {t.filters[order]}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-xs leading-5 text-stone-500 dark:text-zinc-400">
+            {query.sort === "soonest"
+              ? t.filters.sortHintSoonest
+              : t.filters.sortHintLatest}
+          </p>
+        </div>
       </div>
     </section>
   );
