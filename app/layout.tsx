@@ -20,7 +20,9 @@ const notoArabic = Noto_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: ar.meta.title,
+  title: {
+    absolute: ar.meta.title,
+  },
   description: ar.meta.description,
 };
 

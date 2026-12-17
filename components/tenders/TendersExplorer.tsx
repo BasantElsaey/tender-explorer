@@ -7,7 +7,7 @@ import { RetryButton, StateMessage } from "@/components/tenders/StateMessage";
 import { TenderCard } from "@/components/tenders/TenderCard";
 import { TendersFilters } from "@/components/tenders/TendersFilters";
 import { TendersHeader } from "@/components/tenders/TendersHeader";
-import { TendersShell } from "@/components/tenders/TendersShell";
+import { TendersFallback, TendersShell } from "@/components/tenders/TendersShell";
 import { useLanguage } from "@/components/language/LanguageProvider";
 import { useSavedTenders } from "@/hooks/useSavedTenders";
 import { useTenderQuery } from "@/hooks/useTenderQuery";
@@ -29,6 +29,7 @@ export function TendersExplorer() {
   const [tenders, setTenders] = useState<Tender[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const applyTenders = useCallback((request: Promise<Tender[]>) => {
     return request
@@ -66,8 +67,8 @@ export function TendersExplorer() {
   }, []);
 
   useEffect(() => {
-    document.title = t.meta.title;
-  }, [t.meta.title]);
+    setMounted(true);
+  }, []);
 
   const filteredTenders = filterTenders(tenders, query, language);
   const sortedTenders = sortTenders(filteredTenders, query.sort);
@@ -77,6 +78,10 @@ export function TendersExplorer() {
     if (loading || error || query.page === page) return;
     updateQuery({ page });
   }, [error, loading, page, query.page, updateQuery]);
+
+  if (!mounted) {
+    return <TendersFallback />;
+  }
 
   if (loading) {
     return (

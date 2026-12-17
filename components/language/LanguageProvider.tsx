@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { getTranslations } from "@/lib/translations";
 import type { Language } from "@/types/tender";
 
 const STORAGE_KEY = "language";
@@ -40,11 +41,36 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     readLanguage,
     () => "ar",
   );
+  const t = getTranslations(language);
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  }, [language]);
+
+    const applyTitle = () => {
+      const titles = [...document.querySelectorAll("title")];
+      const hasOneTitle =
+        titles.length === 1 &&
+        titles[0]?.textContent === t.meta.title &&
+        document.title === t.meta.title;
+
+      if (hasOneTitle) return;
+
+      if (titles[0]) titles[0].textContent = t.meta.title;
+      titles.slice(1).forEach((node) => node.remove());
+      document.title = t.meta.title;
+    };
+
+    applyTitle();
+    const observer = new MutationObserver(applyTitle);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => observer.disconnect();
+  }, [language, t.meta.title]);
 
   const setLanguage = (nextLanguage: Language) => {
     localStorage.setItem(STORAGE_KEY, nextLanguage);
