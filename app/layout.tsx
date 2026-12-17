@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import { LanguageProvider } from "@/components/language/LanguageProvider";
+import ar from "@/messages/ar.json";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,8 +20,8 @@ const notoArabic = Noto_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Tender Explorer",
-  description: "Browse government tenders, filter them, and save the ones to bid on.",
+  title: ar.meta.title,
+  description: ar.meta.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

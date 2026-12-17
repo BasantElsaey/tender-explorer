@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "Tender Explorer"
+    "title": "Tender Explorer",
+    "description": "Browse government tenders, filter them, and save the ones you want to bid on."
   },
   "page": {
     "loading": "Loading tenders...",

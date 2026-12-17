@@ -58,4 +58,4 @@ The brief's requirements are implemented. Automated tests are not included.
 
 ## Hours
 
-Replace this with your own estimate before you submit. This scope is about one to two focused days.
+About 6 hours. The last 2 hours were improvements to the code structure and the visual design.

@@ -21,15 +21,6 @@ export type TenderQuery = {
   page: number;
 };
 
-export const DEFAULT_TENDER_QUERY: TenderQuery = {
-  search: "",
-  category: "all",
-  region: "all",
-  status: "all",
-  sort: "soonest",
-  page: 1,
-};
-
 function isOneOf<T extends string>(
   value: string | null,
   options: readonly T[],
