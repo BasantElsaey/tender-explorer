@@ -64,13 +64,20 @@ export const useSavedTenders = () => {
   );
 
   const toggleSaved = useCallback((tenderId: Tender["id"]) => {
-    const currentIds: unknown = JSON.parse(getSnapshot());
+    let validIds: Tender["id"][] = [];
 
-    const validIds =
-      Array.isArray(currentIds) &&
-      currentIds.every((id) => typeof id === "string")
-        ? (currentIds as Tender["id"][])
-        : [];
+    try {
+      const currentIds: unknown = JSON.parse(getSnapshot());
+
+      if (
+        Array.isArray(currentIds) &&
+        currentIds.every((id) => typeof id === "string")
+      ) {
+        validIds = currentIds;
+      }
+    } catch {
+      validIds = [];
+    }
 
     const updatedIds = validIds.includes(tenderId)
       ? validIds.filter((id) => id !== tenderId)

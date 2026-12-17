@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "title": "Tender Explorer"
+  },
   "page": {
     "loading": "Loading tenders...",
     "loadError": "Failed to load tenders. Please try again.",
@@ -6,8 +9,20 @@
   },
   "header": {
     "section": "Procurement",
-    "title": "Tenders",
-    "tenderCount": "tenders"
+    "title": "Tenders"
+  },
+  "results": {
+    "zero": "No tenders",
+    "one": "{count} tender",
+    "two": "{count} tenders",
+    "few": "{count} tenders",
+    "many": "{count} tenders",
+    "other": "{count} tenders"
+  },
+  "language": {
+    "label": "Change language",
+    "ar": "العربية",
+    "en": "English"
   },
   "filters": {
     "search": "Search",
@@ -21,11 +36,7 @@
     "allStatuses": "All Statuses",
     "reset": "Reset Filters",
     "soonest": "Soonest Deadline",
-    "latest": "Latest Deadline",
-    "agency": "Agency",
-    "publishedAt": "Published At",
-    "deadline": "Deadline",
-    "estimatedValue": "Estimated Value"
+    "latest": "Latest Deadline"
   },
   "card": {
     "agency": "Agency",
@@ -41,18 +52,12 @@
     "noMatches": "No matching tenders found."
   },
   "pagination": {
-    "page": "Page",
-    "of": "of",
+    "label": "Pagination",
     "previous": "Previous",
     "next": "Next"
   },
   "common": {
-    "retry": "Try Again",
-    "save": "Save",
-    "unsave": "Unsave",
-    "noMatchingTenders": "No matching tenders found.",
-    "previous": "Previous",
-    "next": "Next"
+    "retry": "Try Again"
   },
   "categories": {
     "it": "Information Technology",
@@ -77,6 +82,7 @@
     "awarded": "Awarded"
   },
   "chart": {
-    "title": "Tenders by Category"
+    "title": "Tenders by Category",
+    "description": "Counts follow the current search and filters."
   }
 }
