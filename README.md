@@ -24,8 +24,8 @@ Open [http://localhost:3000](http://localhost:3000). The home page redirects to 
 ## Libraries
 
 - **Tailwind CSS.** Styling stays next to the markup, and logical properties such as `padding-inline` and `inset-inline` mirror in RTL without a second stylesheet.
-- **No i18n library.** Two JSON files and `getTranslations` are enough for Arabic and English, and the strings stay typed.
-- **No chart library.** The page needs one bar chart. An HTML list with a proportional bar is easier to read, works at 360px, and mirrors with the page direction.
+- **No i18n library.** Arabic and English live in two JSON files and `getTranslations` returns the active one. A library would add a provider and routing setup for the same two languages.
+- **Recharts.** The list page needs one bar chart of tender counts by category. Recharts renders that as React components, so the chart takes the filtered counts as props, formats the numbers for the current language, and stays inside the same component tree as the rest of the page.
 
 ## Project structure
 
